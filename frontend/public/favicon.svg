@@ -1,0 +1,15 @@
+<svg width="40" height="40" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ssems-fav-grad" x1="4" y1="2" x2="36" y2="38" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#6C6AF2"/>
+      <stop offset="100%" stop-color="#5E5CE6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="36" height="36" rx="11" fill="url(#ssems-fav-grad)"/>
+  <path d="M11.5 16.5C13.8 12.6 16.8 11 20 11C23.2 11 26.2 12.6 28.5 16.5" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="1.75" stroke-linecap="round"/>
+  <circle cx="11.5" cy="16.5" r="2.3" fill="#FFFFFF"/>
+  <circle cx="28.5" cy="16.5" r="2.3" fill="#FFFFFF"/>
+  <circle cx="20" cy="11.2" r="2.7" fill="#34D399" stroke="#FFFFFF" stroke-width="1.2"/>
+  <path d="M9.5 22.2C9.5 21.1 10.4 20.2 11.5 20.2C14.8 20.2 17.8 21.3 20 23.2C22.2 21.3 25.2 20.2 28.5 20.2C29.6 20.2 30.5 21.1 30.5 22.2V28.6C30.5 29.3 29.8 29.8 29.1 29.6C26 28.8 22.6 29.4 20 31C17.4 29.4 14 28.8 10.9 29.6C10.2 29.8 9.5 29.3 9.5 28.6V22.2Z" stroke="#FFFFFF" stroke-width="2.1" stroke-linejoin="round"/>
+  <path d="M20 23.2V30.8" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+</svg>
