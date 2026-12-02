@@ -14,7 +14,12 @@ DATABASE_URL = (
 engine = create_engine(
     DATABASE_URL,
     pool_pre_ping=True,
-    pool_recycle=3600,
+    pool_recycle=300,
+    connect_args={
+        "connect_timeout": 30,
+        "read_timeout": 300,
+        "write_timeout": 300,
+    },
 )
 
 SessionLocal = sessionmaker(
