@@ -62,6 +62,49 @@ EXTRA_RESOURCES = [
     ("DSLR Tripod", "Media Equipment", 6),
 ]
 
+CORE_ROLES = {
+    "Admin": "System administrator",
+    "President": "Society president",
+    "Event Team": "Society event team member",
+    "Student": "Student account",
+}
+
+CORE_PERMISSIONS = {
+    "EVENT_BROWSE": "Browse published events",
+    "EVENT_CREATE": "Create events",
+    "EVENT_UPDATE": "Update society events",
+    "EVENT_PUBLISH": "Publish society events",
+    "REGISTRATION_VIEW": "View event registrations",
+    "ATTENDANCE_MANAGE": "View and mark event attendance",
+    "RESOURCE_MANAGE": "Manage resources and event allocations",
+    "FINANCE_MANAGE": "Manage event budgets and expenses",
+    "MEMBERSHIP_MANAGE": "Manage society memberships and positions",
+    "SOCIETY_MANAGE": "Manage societies",
+    "FEEDBACK_VIEW": "View event feedback",
+}
+
+ROLE_PERMISSIONS = {
+    "President": {
+        "EVENT_BROWSE",
+        "EVENT_CREATE",
+        "EVENT_UPDATE",
+        "EVENT_PUBLISH",
+        "REGISTRATION_VIEW",
+        "ATTENDANCE_MANAGE",
+        "RESOURCE_MANAGE",
+        "FINANCE_MANAGE",
+        "MEMBERSHIP_MANAGE",
+        "SOCIETY_MANAGE",
+        "FEEDBACK_VIEW",
+    },
+    "Event Team": {
+        "EVENT_BROWSE",
+        "REGISTRATION_VIEW",
+        "ATTENDANCE_MANAGE",
+    },
+    "Student": {"EVENT_BROWSE"},
+}
+
 DEPARTMENTS = [
     ("Artificial Intelligence", "BS Artificial Intelligence", "BSAI"),
     ("Computer Science", "BS Computer Science", "BSCS"),
@@ -251,7 +294,61 @@ def seed_all():
     rng = random.Random(20260801)
     db = SessionLocal()
     try:
-        # 1. Roles & Categories & Venues & Resources lookup
+        # 1. Roles, permissions, categories, venues, and resources lookup
+        roles = {}
+        for role_name, description in CORE_ROLES.items():
+            role_id = db.execute(
+                text("SELECT role_id FROM roles WHERE role_name = :name"),
+                {"name": role_name},
+            ).scalar()
+            if role_id is None:
+                role_id = db.execute(
+                    text("INSERT INTO roles (role_name, description) VALUES (:name, :description)"),
+                    {"name": role_name, "description": description},
+                ).lastrowid
+            roles[role_name] = role_id
+
+        permission_ids = {}
+        for permission_code, description in CORE_PERMISSIONS.items():
+            permission_id = db.execute(
+                text("SELECT permission_id FROM permissions WHERE permission_code = :code"),
+                {"code": permission_code},
+            ).scalar()
+            if permission_id is None:
+                permission_id = db.execute(
+                    text("INSERT INTO permissions (permission_code, description) VALUES (:code, :description)"),
+                    {"code": permission_code, "description": description},
+                ).lastrowid
+            permission_ids[permission_code] = permission_id
+
+        for permission_code, permission_id in permission_ids.items():
+            db.execute(
+                text("""
+                    INSERT INTO role_permissions (role_id, permission_id)
+                    SELECT :role_id, :permission_id
+                    WHERE NOT EXISTS (
+                        SELECT 1 FROM role_permissions
+                        WHERE role_id = :role_id AND permission_id = :permission_id
+                    )
+                """),
+                {"role_id": roles["Admin"], "permission_id": permission_id},
+            )
+
+        for role_name, permission_codes in ROLE_PERMISSIONS.items():
+            for permission_code in permission_codes:
+                permission_id = permission_ids[permission_code]
+                db.execute(
+                    text("""
+                        INSERT INTO role_permissions (role_id, permission_id)
+                        SELECT :role_id, :permission_id
+                        WHERE NOT EXISTS (
+                            SELECT 1 FROM role_permissions
+                            WHERE role_id = :role_id AND permission_id = :permission_id
+                        )
+                    """),
+                    {"role_id": roles[role_name], "permission_id": permission_id},
+                )
+
         roles = {
             r["role_name"]: r["role_id"]
             for r in db.execute(text("SELECT role_id, role_name FROM roles")).mappings()
